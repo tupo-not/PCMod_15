@@ -6,11 +6,11 @@ DEV.Name = "window_firstrun"
 DEV.LastTick = 0
 DEV.LastFrame = 0
 
-// PCMod 1.5 (2026-10-23): step 2 now introduces the PCMod 1.5 theme;
+// PCMod NEXT (2026-10-23): step 2 now introduces the PCMod NEXT theme;
 // same text footprint as before (7 lines, max 49 chars).
 DEV.StepText = {
 	{ "Welcome to the Personal OS!", "This is the first time you have turned your PC on.", "You may set some options in the next screen.", "Click 'Next' to continue." },
-	{ "PCMod now offers PCMod 1.5 - a modernized", "interface: flat dark windows with a teal accent.", "Try it with the button below. If you prefer the", "original look, choose Basic instead. The theme", "can be changed at any time in the Control Panel.", "The listbox shows how selections", "will look. Click 'Next' to continue." },
+	{ "PCMod now offers PCMod NEXT - a modernized", "interface: flat dark windows with a teal accent.", "Try it with the button below. If you prefer the", "original look, choose Basic instead. The theme", "can be changed at any time in the Control Panel.", "The listbox shows how selections", "will look. Click 'Next' to continue." },
 	{ "Please enter a password to use.", "You can leave it blank for no password.", "Once you have finished, click 'Finish' to continue." }
 }
 
@@ -56,11 +56,11 @@ function DEV:ButtonClick( btn )
 		self.Step = 2
 		self:RemoveElement( "s1_next" )
 		self:CreateButton( self.Th, "s2_next", x+(w*0.5), y+(h*0.851), "Next" )
-		self:CreateButton( self.Th, "s2_pcmod15", x+(w*0.5), y+(h*0.6), "Set PCMod 1.5 Theme" )
+		self:CreateButton( self.Th, "s2_pcmod15", x+(w*0.5), y+(h*0.6), "Set PCMod NEXT Theme" )
 		self:CreateButton( self.Th, "s2_basic", x+(w*0.5), y+(h*0.66), "Set Basic Theme" )
 	end
 	if (btn == "s2_pcmod15") then
-		// PCMod 1.5 (2026-10-23): the wizard now offers the new interface theme
+		// PCMod NEXT (2026-10-23): the wizard now offers the new interface theme
 		// instead of the legacy choice; the id must match a file in lua\pcmod\themes\.
 		self:SubmitCommand( "os_command", "sys_settheme", "pcmod15", "true" )
 		self.Th = "pcmod15"
@@ -68,7 +68,7 @@ function DEV:ButtonClick( btn )
 		self:RemoveElement( "s2_pcmod15" )
 		self:RemoveElement( "s2_basic" )
 		self:CreateButton( self.Th, "s2_next", x+(w*0.5), y+(h*0.851), "Next" )
-		self:CreateButton( self.Th, "s2_pcmod15", x+(w*0.5), y+(h*0.6), "Set PCMod 1.5 Theme" )
+		self:CreateButton( self.Th, "s2_pcmod15", x+(w*0.5), y+(h*0.6), "Set PCMod NEXT Theme" )
 		self:CreateButton( self.Th, "s2_basic", x+(w*0.5), y+(h*0.66), "Set Basic Theme" )
 	end
 	if (btn == "s2_basic") then
@@ -78,7 +78,7 @@ function DEV:ButtonClick( btn )
 		self:RemoveElement( "s2_pcmod15" )
 		self:RemoveElement( "s2_basic" )
 		self:CreateButton( self.Th, "s2_next", x+(w*0.5), y+(h*0.851), "Next" )
-		self:CreateButton( self.Th, "s2_pcmod15", x+(w*0.5), y+(h*0.6), "Set PCMod 1.5 Theme" )
+		self:CreateButton( self.Th, "s2_pcmod15", x+(w*0.5), y+(h*0.6), "Set PCMod NEXT Theme" )
 		self:CreateButton( self.Th, "s2_basic", x+(w*0.5), y+(h*0.66), "Set Basic Theme" )
 	end
 	if (btn == "s2_next") then

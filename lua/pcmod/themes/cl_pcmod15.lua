@@ -1,6 +1,6 @@
 
 ------------------------------------------------------------------------------------
--- PCMod 1.5 Theme (prototype, v2) -- PCMOD15 Stage E/F, Sessions 2-3
+-- PCMod NEXT Theme (prototype, v2) -- PCMOD15 Stage E/F, Sessions 2-3
 --
 -- ISOLATED PROTOTYPE. This file lives in _development\PCMOD15\prototype\ and is
 -- NOT loaded by the game (the theme loaders only glob lua\pcmod\themes\cl_*).
@@ -66,7 +66,7 @@
 THEME.Name = "pcmod15"
 THEME.Description = "PCMod NEXT interface (graphite + teal)"
 THEME.NiceName = "PCMod NEXT"
-THEME.Author = "PCMod 1.5"
+THEME.Author = "PCMod NEXT"
 
 -- == Required contract keys (all 20, enumerated from GetThemeColour sites) ==
 

@@ -1,6 +1,6 @@
 
 ------------------------------------------------------------------------------------
--- Modern Theme for PCMod 1.5 (PCMOD15, Round 36)
+-- Modern Theme for PCMod NEXT (PCMOD15, Round 36)
 --
 -- Additive, opt-in theme: selectable in the Control Panel next to "Basic";
 -- persisted per-PC via the existing sys_settheme path (PCData.Theme).
@@ -17,9 +17,9 @@
 ------------------------------------------------------------------------------------
 
 THEME.Name = "modern"
-THEME.Description = "Modern flat theme for PCMod 1.5"
+THEME.Description = "Modern flat theme for PCMod NEXT"
 THEME.NiceName = "Modern"
-THEME.Author = "PCMod 1.5"
+THEME.Author = "PCMod NEXT"
 
 -- Window / desktop
 THEME.Primary = Color( 45, 48, 54, 255 )		-- window body (dark slate)

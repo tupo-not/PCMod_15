@@ -332,7 +332,7 @@ function SWEP:DrawHUD()
 	off = math.Clamp( off, 0, math.max( 0, cnt - rows ) )
 	self.ScrollOff = off
 
-	// PCMod 1.5 palette: graphite panel, teal accents
+	// PCMod NEXT palette: graphite panel, teal accents
 	local bg = Color( 24, 28, 32, 210 * ap )
 	local accent = Color( 102, 216, 207, 255 * ap )
 	local hiBg = Color( 102, 216, 207, 42 * ap )

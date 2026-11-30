@@ -30,7 +30,7 @@ local function assertEq( a, b, msg )
 end
 local function assertTrue( v, msg ) if (!v) then error( "FAILED: " .. msg, 2 ) end end
 
-local text = "Set PCMod 1.5 Theme"
+local text = "Set PCMod NEXT Theme"
 local initializedCount = createCount
 assertTrue( initializedCount <= 30, "font initialization uses a small quantized set" )
 assertEq( PCMod.Gui.GetFittedFont( text, "pcmod15_button", 400, 30 ), "pcmod15_button", "large rect keeps the theme font" )
@@ -38,7 +38,7 @@ assertEq( createCount, initializedCount, "large rect creates no font during pain
 
 local fitted = PCMod.Gui.GetFittedFont( text, "pcmod15_button", 180, 14 )
 assertEq( fitted, "pcmod_fit_pcmod15_button_14", "label shrinks to fit its rect" )
-assertEq( fonts[ fitted ].weight, 700, "PCMod 1.5 bold weight is preserved" )
+assertEq( fonts[ fitted ].weight, 700, "PCMod NEXT bold weight is preserved" )
 assertEq( PCMod.Gui.Fonts[ fitted ], true, "fitted font is registered for draw" )
 local afterFit = createCount
 assertEq( PCMod.Gui.GetFittedFont( text, "pcmod15_button", 180, 14 ), fitted, "identical rect uses cache" )
