@@ -432,6 +432,10 @@ function PCMod.SDraw.SetFullscreenUI( on, entid )
 		if (on) then PCMod.SDraw.RebuildDevices() end
 		return
 	end
+	if ((!on) && PCMod.Cfg.ExperimentalFullscreenScale) then
+		PCMod.SDraw.MonitorWindowScale = PCMod.SDraw.WindowScale or PCMod.SDraw.GetGuiScale()
+		PCMod.SDraw.MonitorFontSize = PCMod.Gui && PCMod.Gui.GetFontSize && PCMod.Gui.GetFontSize( 20 )
+	end
 	PCMod.SDraw.Fullscreen = on
 	if (PCMod.Gui && PCMod.Gui.InitFonts) then PCMod.Gui.InitFonts() end
 	if (on) then
@@ -441,8 +445,14 @@ function PCMod.SDraw.SetFullscreenUI( on, entid )
 		PCMod.SDraw.LastMouseDown = false
 		PCMod.SDraw.GrabActive = false
 		PCMod.SDraw.SuppressClicksUntil = 0
-		PCMod.SDraw.UIScale = 1
-		PCMod.SDraw.WindowScale = 1
+		if (PCMod.Cfg.ExperimentalFullscreenScale) then
+			local scale = PCMod.SDraw.MonitorWindowScale or 1
+			PCMod.SDraw.UIScale = scale
+			PCMod.SDraw.WindowScale = scale
+		else
+			PCMod.SDraw.UIScale = 1
+			PCMod.SDraw.WindowScale = 1
+		end
 		PCMod.SDraw.UIOffX = 0
 		PCMod.SDraw.UIOffY = 0
 	end
@@ -598,6 +608,19 @@ concommand.Add( "pc_guiscale", function( ply, cmd, args )
 	PCMod.SDraw.RebuildDevices()
 end )
 
+concommand.Add( "pc_experimental_scale", function( ply, cmd, args )
+	local enabled = (tonumber( args[1] ) or 0) != 0
+	PCMod.Cfg.ExperimentalFullscreenScale = enabled
+	PCMod.Cfg.KeepFullscreenFont = enabled && (tonumber( args[2] ) == 1)
+	if (!enabled) then
+		PCMod.SDraw.UIScale = 1
+		PCMod.SDraw.WindowScale = 1
+	end
+	if (PCMod.Gui && PCMod.Gui.InitFonts) then PCMod.Gui.InitFonts() end
+	PCMod.SDraw.RebuildDevices()
+	PCMod.Notice( "Experimental fullscreen scale: " .. (enabled && "enabled" or "disabled") )
+end )
+
 
 // ---------------------------------------------------------------------------------------------------------
 // DrawScreen - Draws the screen of a PC entity
@@ -689,9 +712,10 @@ function PCMod.SDraw.DrawScreen( ent, cursor )
 	end
 	
 	// Draw the screen space
-	// 3D monitor drawing keeps the unscaled coordinate system.
-	PCMod.SDraw.UIScale = 1
-	PCMod.SDraw.WindowScale = 1
+	// 3D monitor drawing keeps fullscreen geometry only when explicitly enabled.
+	local monitorScale = PCMod.Cfg.ExperimentalFullscreenScale && PCMod.SDraw.MonitorWindowScale or 1
+	PCMod.SDraw.UIScale = monitorScale
+	PCMod.SDraw.WindowScale = monitorScale
 	PCMod.SDraw.UIOffX = 0
 	PCMod.SDraw.UIOffY = 0
 

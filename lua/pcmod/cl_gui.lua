@@ -121,6 +121,9 @@ end
 function PCMod.Gui.GetFontSize( base )
 	base = base or 20
 	local size = base
+	if ((!PCMod.SDraw.Fullscreen) && PCMod.Cfg.KeepFullscreenFont && PCMod.SDraw.MonitorFontSize) then
+		return PCMod.SDraw.MonitorFontSize
+	end
 	if (PCMod.SDraw && PCMod.SDraw.Fullscreen) then
 		local scale = 1
 		if (PCMod.Cfg && (PCMod.Cfg.GuiScale != nil)) then

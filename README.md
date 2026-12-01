@@ -27,6 +27,7 @@ Install **AlarmZ**, then hold **Camera Link** and look at a Wiremod RT camera. U
 - Do not run this addon together with an older PCMod installation. Back up `data/pcmod/` before upgrading.
 - Server-side changes need a map restart; client-side changes need a reconnect. Existing per-PC programs may need `sys_resetprog <name>` or a respawn.
 - Useful commands: `pc_guiscale <0.25-3>`, `pc_kickstart`, `pc_debug_hitbox 1`, and `pc_settings`.
+- Optional experiment: `pc_experimental_scale 1` preserves fullscreen window geometry on the 3D2D monitor. Use `pc_experimental_scale 0` for the normal behavior. `pc_experimental_scale 1 1` also preserves the fullscreen raster font and may look blurry.
 - Source and issue tracker: <https://github.com/tupo-not/PCMod_15>
 
 ## Tests
