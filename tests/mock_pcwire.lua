@@ -23,11 +23,11 @@ local function V( x )
 		return { Length = function() return math.abs( a.x - b.x ) end }
 	end } )
 end
-local function MakeEnt( idx )
+local function MakeEnt( idx, class, ports )
 	return {
-		Valid = true, IsPCMod = true, Index = idx, Pos = V( 0 ),
-		ports = { [ 1 ] = { Type = "network", Connected = false }, [ 2 ] = { Type = "network", Connected = false } },
-		GetClass = function() return "pcmod_tower" end,
+		Valid = true, IsPCMod = true, Index = idx, Pos = V( 0 ), Class = class || "pcmod_tower",
+		ports = ports || { [ 1 ] = { Type = "network", Connected = false }, [ 2 ] = { Type = "network", Connected = false } },
+		GetClass = function( self ) return self.Class end,
 		GetPos = function( self ) return self.Pos end,
 		Ports = function( self ) return self.ports end,
 	}
@@ -79,8 +79,13 @@ ply.mode = "other"
 Upload()
 assertEq( links || 0, 0, "inactive tool cannot create links" )
 ply.mode = "pcwire"
+-- A HUD port refresh immediately before the second click must not consume
+-- the write cooldown and silently discard an otherwise valid audio link.
+readq = { entA }
+handlers.pcmod_reqports( 0, ply )
 Upload()
-assertEq( links, 1, "active nearby tool creates a link" )
+assertEq( links, 1, "port refresh does not block the following link" )
+Upload()
 Upload()
 assertEq( links, 1, "immediate duplicate is rate limited" )
 now = now + 1
@@ -105,5 +110,31 @@ now = now + 1
 readq = { entA, 1 }
 handlers.pcwire_unlink( 0, ply )
 assertEq( unlinks, 1, "valid unlink works" )
+
+-- Exact audio port layouts: tower minijack #7 / laptop #3, amplifier input
+-- #1 and three phono outputs #2-#4, speaker phono #1.
+local function AudioPair( a, ap, b, bp )
+	now = now + 1
+	readq = { a, ap, b, bp, V( 0 ), V( 0 ), "cable/rope", 2, 255, 210, 90 }
+	handlers.pcwire_upload( 0, ply )
+end
+local tower = MakeEnt( 10, "pcmod_tower", { [ 7 ] = { Type = "minijack", Connected = false } } )
+local laptop = MakeEnt( 11, "pcmod_laptop", { [ 3 ] = { Type = "minijack", Connected = false } } )
+local ampA = MakeEnt( 12, "pcmod_splitter", {
+	{ Type = "minijack", Connected = false },
+	{ Type = "phono", Connected = false },
+	{ Type = "phono", Connected = false },
+	{ Type = "phono", Connected = false },
+} )
+local ampB = MakeEnt( 13, "pcmod_splitter", {
+	{ Type = "minijack", Connected = false },
+	{ Type = "phono", Connected = false },
+} )
+local speaker = MakeEnt( 14, "pcmod_speaker", { { Type = "phono", Connected = false } } )
+local beforeAudio = links
+AudioPair( tower, 7, ampA, 1 )
+AudioPair( laptop, 3, ampB, 1 )
+AudioPair( ampA, 2, speaker, 1 )
+assertEq( links, beforeAudio + 3, "tower/laptop amplifier and speaker links are accepted" )
 
 print( "mock_pcwire PASSED" )

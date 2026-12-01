@@ -47,10 +47,11 @@ if (SERVER) then
 		return true
 	end
 
-	local function PCWireRateAllowed( ply )
+	local function PCWireRateAllowed( ply, channel )
 		local now = CurTime()
-		if ((ply._pcmodWireNext || 0) > now) then return false end
-		ply._pcmodWireNext = now + 0.15
+		local field = (channel == "ports") && "_pcmodWirePortsNext" or "_pcmodWireNext"
+		if ((ply[ field ] || 0) > now) then return false end
+		ply[ field ] = now + 0.15
 		return true
 	end
 
@@ -75,7 +76,7 @@ if (SERVER) then
 	util.AddNetworkString( "pcmod_reqports" )
 	net.Receive( "pcmod_reqports", function( len, ply )
 		local ent = net.ReadEntity()
-		if (PCWireAllowed( ply, ent ) && PCWireRateAllowed( ply )) then
+		if (PCWireAllowed( ply, ent ) && PCWireRateAllowed( ply, "ports" )) then
 			PC_BeamPorts( ent, ply )
 		end
 	end )
