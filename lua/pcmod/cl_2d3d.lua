@@ -807,25 +807,15 @@ function PCMod.SDraw.GetDeviceVisualRect( device, w, h, noanim )
 		dy = ((device.Y + device.H) * h) - vh
 	end
 	if (isMenu) then
-		// Slide animation: the menu rises from fully below the screen up to its
-		// anchored spot on entrance, and slides back down when the server flags
-		// it with Closing (second press on Start). Drawing, hover and click
-		// tagging all resolve the rect through this function, so they stay
-		// aligned during the slide.
 		local inst = (device.DevID && PCMod.SDraw.DevMap) && PCMod.SDraw.DevMap[ device.DevID ]
-		// The payload stamp wins: DrawSpace stamps it on first sight, before the
-		// client instance exists, so the very first frame is already hidden. The
-		// instance stamp is only a fallback - preferring it caused a one-frame
-		// flash at the final position when reopening while the old instance was
-		// still alive (toggle-close window).
+		// The payload stamp wins on the first frame; the instance is a fallback.
 		local start = device.MenuAnimStart
 		if ((!start) && (inst && inst.MenuAnimStart)) then start = inst.MenuAnimStart end
 		local cstart = device.CloseAnimStart
 		if ((!cstart) && (inst && inst.CloseAnimStart)) then cstart = inst.CloseAnimStart end
 		local dur = PCMod.SDraw.MenuAnimTime or 0.22
 		local t = 1
-		// noanim: click tagging uses the settled rect, so a sliding menu never
-		// swallows taskbar clicks (a Closing menu at t=1 is fully off-screen).
+		// noanim: hit-testing always uses the settled, full-size rectangle.
 		if (!noanim) then
 			if (device.Closing && cstart) then
 				t = math.Clamp( (CurTime() - cstart) / dur, 0, 1 )
@@ -834,11 +824,18 @@ function PCMod.SDraw.GetDeviceVisualRect( device, w, h, noanim )
 			end
 		end
 		local e = 1 - ((1 - t) * (1 - t)) // ease-out quad
+		// Expand from / collapse into the taskbar. The old slide translated the
+		// whole device below the monitor and 3D2D drew it onto the desk. Keeping
+		// the bottom edge fixed and animating height guarantees that no menu
+		// rectangle ever extends beyond the physical display, even if a close
+		// timer is lost and the Closing payload remains in screenspace.
+		local bottom = dy + vh
 		if (device.Closing) then
-			dy = dy + ((h - dy) * e) // slide back down, below the screen
+			vh = vh * (1 - e)
 		else
-			dy = h + ((dy - h) * e) // rise from below the screen
+			vh = vh * e
 		end
+		dy = bottom - vh
 	end
 	// Program windows may never extend past the viewport / taskbar. This also
 	// covers stale sizes from another GUI scale (e.g. a window maximised at
@@ -917,14 +914,18 @@ function PCMod.SDraw.DrawSpace( ss, x, y, w, h, entid )
 		if (v) then
 			for _, device in pairs( v ) do
 				if (!PCMod.SDraw.IsMinimized( device, entid )) then
-					if (PCMod.SDraw.DevMap[ device.DevID ]) then PCMod.SDraw.DevMap[ device.DevID ]:Tick() end
 				// GUI scale applies to program windows/pickers and the Start
 				// menus; fullscreen system screens and the desktop stay native.
 				local dx, dy, dw, dh, ds = PCMod.SDraw.GetDeviceVisualRect( device, w, h )
-				device.Scale = ds
-				if (!device.Rev) then device.Rev = 1 end
-				device.Entity = ent
-				PCMod.SDraw.DrawDevice( device, x+dx, y+dy, dw, dh, entid )
+				// A collapsed menu has no visible area. Do not let its child
+				// buttons draw text even though their background height is zero.
+				if ((dw > 0) && (dh > 0)) then
+					if (PCMod.SDraw.DevMap[ device.DevID ]) then PCMod.SDraw.DevMap[ device.DevID ]:Tick() end
+					device.Scale = ds
+					if (!device.Rev) then device.Rev = 1 end
+					device.Entity = ent
+					PCMod.SDraw.DrawDevice( device, x+dx, y+dy, dw, dh, entid )
+				end
 				end
 			end
 		end

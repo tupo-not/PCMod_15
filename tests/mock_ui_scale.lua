@@ -62,14 +62,17 @@ assertTrue(math.abs(ay0 - (0.94 - 0.47)) < 1e-9, "all programs bottom anchored")
 assertEq(aw0,0.2,"all programs width")
 assertEq(ah0,0.47,"all programs height")
 
--- Menu slide-up entrance: a fresh menu instance starts fully below the screen
--- and eases up to its anchored spot (final dy = 0.94 - 0.27 = 0.67 at scale 0.5).
+-- Menu entrance expands from the taskbar without ever leaving the display.
+-- Final dy = 0.94 - 0.27 = 0.67 at scale 0.5.
 PCMod.SDraw.DevMap = { m1 = { MenuAnimStart = 100 } }
-local _,sy0 = PCMod.SDraw.GetDeviceVisualRect({ Type="menu_start", X=0, Y=0.4, W=0.4, H=0.54, DevID="m1" }, 1, 1)
-assertTrue(math.abs(sy0 - 1) < 1e-9, "menu hidden below screen at t=0")
+local _,sy0,_,sh0 = PCMod.SDraw.GetDeviceVisualRect({ Type="menu_start", X=0, Y=0.4, W=0.4, H=0.54, DevID="m1" }, 1, 1)
+assertTrue(math.abs(sy0 - 0.94) < 1e-9, "menu starts at the taskbar")
+assertEq(sh0, 0, "menu has zero height at t=0")
 PCMod.SDraw.DevMap.m1.MenuAnimStart = 100 - 0.11 -- half of MenuAnimTime (0.22)
-local _,sy1 = PCMod.SDraw.GetDeviceVisualRect({ Type="menu_start", X=0, Y=0.4, W=0.4, H=0.54, DevID="m1" }, 1, 1)
-assertTrue(math.abs(sy1 - (1 + (0.67 - 1) * 0.75)) < 1e-9, "menu mid-slide, ease-out (t=0.5 -> e=0.75)")
+local _,sy1,_,sh1 = PCMod.SDraw.GetDeviceVisualRect({ Type="menu_start", X=0, Y=0.4, W=0.4, H=0.54, DevID="m1" }, 1, 1)
+assertTrue(math.abs(sh1 - (0.27 * 0.75)) < 1e-9, "menu expands with ease-out")
+assertTrue(math.abs(sy1 - (0.94 - sh1)) < 1e-9, "opening bottom stays on the taskbar")
+assertTrue((sy1 >= 0) && ((sy1 + sh1) <= 1), "opening menu stays inside the display")
 PCMod.SDraw.DevMap.m1.MenuAnimStart = 100 - 0.22
 local _,sy2 = PCMod.SDraw.GetDeviceVisualRect({ Type="menu_start", X=0, Y=0.4, W=0.4, H=0.54, DevID="m1" }, 1, 1)
 assertTrue(math.abs(sy2 - 0.67) < 1e-9, "menu settled at anchored spot after animation")
@@ -81,7 +84,7 @@ PCMod.SDraw.DevMap = nil
 -- very first frame after the server adds it) must already animate, so it never
 -- flashes at its final position for one frame.
 local _,py0 = PCMod.SDraw.GetDeviceVisualRect({ Type="menu_start", X=0, Y=0.4, W=0.4, H=0.54, MenuAnimStart=100 }, 1, 1)
-assertTrue(math.abs(py0 - 1) < 1e-9, "payload-stamped menu hidden at t=0")
+assertTrue(math.abs(py0 - 0.94) < 1e-9, "payload-stamped menu starts at the taskbar")
 local _,py1 = PCMod.SDraw.GetDeviceVisualRect({ Type="menu_start", X=0, Y=0.4, W=0.4, H=0.54, MenuAnimStart=100 - 0.5 }, 1, 1)
 assertTrue(math.abs(py1 - 0.67) < 1e-9, "payload-stamped menu settled after animation")
 
@@ -90,7 +93,7 @@ assertTrue(math.abs(py1 - 0.67) < 1e-9, "payload-stamped menu settled after anim
 -- menu flashes at its final position for one frame before animating.
 PCMod.SDraw.DevMap = { m1 = { MenuAnimStart = 0 } } -- stale instance from a previous open
 local _,ry0 = PCMod.SDraw.GetDeviceVisualRect({ Type="menu_start", X=0, Y=0.4, W=0.4, H=0.54, DevID="m1", MenuAnimStart=100 }, 1, 1)
-assertTrue(math.abs(ry0 - 1) < 1e-9, "reopen: fresh payload stamp wins, menu hidden at t=0")
+assertTrue(math.abs(ry0 - 0.94) < 1e-9, "reopen: fresh payload stamp wins at the taskbar")
 local _,ry1 = PCMod.SDraw.GetDeviceVisualRect({ Type="menu_start", X=0, Y=0.4, W=0.4, H=0.54, DevID="m1" }, 1, 1)
 assertTrue(math.abs(ry1 - 0.67) < 1e-9, "instance stamp is the fallback when payload has none (old stamp -> settled at 0.67)")
 PCMod.SDraw.DevMap = nil
@@ -101,14 +104,17 @@ assertTrue(PCMod.SDraw.MenuSlideActive({ m = { Type="menu_start", DevID="m", Men
 assertTrue(PCMod.SDraw.MenuSlideActive({ d = { Type="desktop" } }) == false, "no menu, no slide")
 assertTrue(PCMod.SDraw.MenuSlideActive(nil) == false, "nil screenspace, no slide")
 
--- Exit slide (server flag Closing): the menu starts at its anchored spot and
--- sinks back below the screen (final dy = 0.67 at scale 0.5, screen bottom = 1).
-local _,cy0 = PCMod.SDraw.GetDeviceVisualRect({ Type="menu_start", X=0, Y=0.4, W=0.4, H=0.54, Closing=true, CloseAnimStart=100 }, 1, 1)
+-- Exit animation collapses into the taskbar. A completed/stale close has zero
+-- height and therefore cannot remain drawn below the physical monitor.
+local _,cy0,_,ch0 = PCMod.SDraw.GetDeviceVisualRect({ Type="menu_start", X=0, Y=0.4, W=0.4, H=0.54, Closing=true, CloseAnimStart=100 }, 1, 1)
 assertTrue(math.abs(cy0 - 0.67) < 1e-9, "closing menu at its spot at t=0")
-local _,cy1 = PCMod.SDraw.GetDeviceVisualRect({ Type="menu_start", X=0, Y=0.4, W=0.4, H=0.54, Closing=true, CloseAnimStart=100 - 0.11 }, 1, 1)
-assertTrue(math.abs(cy1 - (0.67 + (1 - 0.67) * 0.75)) < 1e-9, "closing menu mid-slide, ease-out (t=0.5 -> e=0.75)")
-local _,cy2 = PCMod.SDraw.GetDeviceVisualRect({ Type="menu_start", X=0, Y=0.4, W=0.4, H=0.54, Closing=true, CloseAnimStart=100 - 0.5 }, 1, 1)
-assertTrue(math.abs(cy2 - 1) < 1e-9, "closing menu hidden below screen after animation")
+assertTrue(math.abs(ch0 - 0.27) < 1e-9, "closing starts at full height")
+local _,cy1,_,ch1 = PCMod.SDraw.GetDeviceVisualRect({ Type="menu_start", X=0, Y=0.4, W=0.4, H=0.54, Closing=true, CloseAnimStart=100 - 0.11 }, 1, 1)
+assertTrue(math.abs(ch1 - (0.27 * 0.25)) < 1e-9, "closing menu collapses with ease-out")
+assertTrue(math.abs(cy1 - (0.94 - ch1)) < 1e-9, "closing bottom stays on the taskbar")
+local _,cy2,_,ch2 = PCMod.SDraw.GetDeviceVisualRect({ Type="menu_start", X=0, Y=0.4, W=0.4, H=0.54, Closing=true, CloseAnimStart=100 - 0.5 }, 1, 1)
+assertTrue(math.abs(cy2 - 0.94) < 1e-9, "completed close collapses into the taskbar")
+assertEq(ch2, 0, "completed close has no visible area")
 assertTrue(PCMod.SDraw.MenuSlideActive({ m = { Type="menu_start", DevID="m", Closing=true, CloseAnimStart=100 } }) == true, "exit slide active while animating")
 assertTrue(PCMod.SDraw.MenuSlideActive({ m = { Type="menu_start", DevID="m", Closing=true, CloseAnimStart=100 - 0.5 } }) == false, "exit slide over after MenuAnimTime")
 
@@ -122,7 +128,7 @@ PCMod.SDraw.DevMap = {
 PCMod.SDraw.DrawDevice = function( device ) table.insert( order, device.DevID ) end
 local ss2 = {
     desk = { Type = "desktop", X = 0, Y = 0, W = 1, H = 1, Priority = 1, DevID = "desk" },
-    menu = { Type = "menu_start", X = 0, Y = 0.4, W = 0.4, H = 0.54, Priority = 254, DevID = "menu", MenuAnimStart = 100 },
+    menu = { Type = "menu_start", X = 0, Y = 0.4, W = 0.4, H = 0.54, Priority = 254, DevID = "menu", MenuAnimStart = 100 - 0.11 },
 }
 PCMod.SDraw.Cursor = { Ent = 1, Frame = 0, X = 0, Y = 0 }
 ents = { GetByIndex = function() return {} end }
@@ -131,6 +137,13 @@ assertEq(#order, 3, "desktop + menu + taskbar repaint")
 assertEq(order[1], "desk", "desktop painted first in the main pass")
 assertEq(order[2], "menu", "menu painted over the desktop")
 assertEq(order[3], "taskbar:true", "taskbar strip repainted on top while sliding")
+
+-- A fully collapsed menu is skipped completely, including child button text.
+local collapsedDraws = 0
+PCMod.SDraw.DrawDevice = function() collapsedDraws = collapsedDraws + 1 end
+PCMod.SDraw.DrawSpace({ collapsed = { Type="menu_allprogs", X=0.4, Y=0, W=0.4, H=0.94, Priority=255, DevID="collapsed", Closing=true, CloseAnimStart=100-0.5 } }, 0, 0, 1600, 900, 1)
+assertEq(collapsedDraws, 0, "completed closing menu has no draw call")
+PCMod.SDraw.DrawDevice = function( device ) table.insert( order, device.DevID ) end
 
 -- Minimized programs are absent from hit-testing and the actual draw pass.
 local hidden = { Type = "window_x", ProgName = "x", DevID = "hidden", X = 0, Y = 0, W = 1, H = 1, Priority = 1, OpenID = 1 }
